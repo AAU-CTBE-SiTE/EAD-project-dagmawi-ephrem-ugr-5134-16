@@ -1,0 +1,7 @@
+server:
+  port: ${IDENTITY_SERVICE_PORT:8081}
+
+jambridge:
+  jwt:
+    issuer: ${JWT_ISSUER:jambridge-identity}
+    access-token-ttl-seconds: ${JWT_ACCESS_TOKEN_TTL_SECONDS:3600}
