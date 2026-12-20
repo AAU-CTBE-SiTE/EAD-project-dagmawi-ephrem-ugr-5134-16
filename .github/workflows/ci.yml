@@ -1,0 +1,40 @@
+name: JamBridge CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  backend-tests:
+    name: Test (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - infrastructure/config-server
+          - infrastructure/eureka-server
+          - infrastructure/gateway
+          - backend/identity-service
+          - backend/collaboration-service
+          - backend/ai-discovery-service
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: ${{ matrix.service }}/pom.xml
+
+      - name: Run Maven tests
+        working-directory: ${{ matrix.service }}
+        run: mvn -B test

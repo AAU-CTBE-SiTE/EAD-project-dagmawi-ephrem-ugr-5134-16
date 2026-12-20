@@ -86,7 +86,7 @@ jam-bridge/
 | `JAM-05` | [x] | Spring Cloud Gateway | `infrastructure/gateway` registered with Eureka, service-discovery routes, centralized CORS config, Actuator health | `JAM-04` |
 | `JAM-06` | [x] | Backend service skeletons | Empty runnable skeletons for `identity-service`, `collaboration-service`, `ai-discovery-service` with Config/Eureka wiring, Actuator health, and standard `ProblemDetail` error handler baseline | `JAM-05` |
 | `JAM-07` | [x] | PostgreSQL & baseline Docker Compose | `deployment/docker-compose.yml` for PostgreSQL (init script creating `identity_db` & `collaboration_db`), Config Server, Eureka, Gateway, and service skeletons; verify registration & Gateway routing end to end | `JAM-06` |
-| `JAM-08` | [ ] | Baseline CI workflow | `.github/workflows/ci.yml` compiling and running tests for infrastructure and backend services on push/PR | `JAM-06` |
+| `JAM-08` | [x] | Baseline CI workflow | `.github/workflows/ci.yml` compiling and running tests for infrastructure and backend services on push/PR | `JAM-06` |
 
 ### Phase 2 — Identity & Profiles (`identity-service`)
 
