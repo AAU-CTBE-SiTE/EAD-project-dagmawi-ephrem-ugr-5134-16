@@ -78,7 +78,7 @@ jam-bridge/
 | ID | Status | Task | Key Deliverables / Done Criteria | Depends On |
 | --- | :---: | --- | --- | --- |
 | `JAM-01` | [x] | Repository scaffold & baseline config | Directory structure (`frontend/`, `backend/`, `infrastructure/`, `deployment/`, `docs/`, `.github/workflows/`), `.gitignore`, `.editorconfig`, `.env.example`, stub `README.md` | — |
-| `JAM-02` | [ ] | Architecture Decision Records (ADRs) | Short ADRs in `docs/decisions/` covering: JWT signing/validation (RS256 + JWKS vs shared secret), DB migrations (Flyway), Config Server (`native` + GitHub modes), concurrency locking for recruitment, API error format (`ProblemDetail`), and build layout (BOM/versions) | `JAM-01` |
+| `JAM-02` | [x] | Architecture Decision Records (ADRs) | Short ADRs in `docs/decisions/` covering: JWT signing/validation (RS256 + JWKS vs shared secret), DB migrations (Flyway), Config Server (`native` + GitHub modes), concurrency locking for recruitment, API error format (`ProblemDetail`), and build layout (standalone `pom.xml` per service) | `JAM-01` |
 | `JAM-03` | [ ] | Config Server | `infrastructure/config-server` Spring Boot app, local `native` config directory for fast dev + GitHub-backed profile config, Actuator health endpoint | `JAM-02` |
 | `JAM-04` | [ ] | Eureka Service Discovery | `infrastructure/eureka-server` wired to Config Server, standalone dev config, dashboard reachable | `JAM-03` |
 | `JAM-05` | [ ] | Spring Cloud Gateway | `infrastructure/gateway` registered with Eureka, service-discovery routes, centralized CORS config, Actuator health | `JAM-04` |
