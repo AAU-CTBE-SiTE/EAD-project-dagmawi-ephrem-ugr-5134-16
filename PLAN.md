@@ -83,7 +83,7 @@ jam-bridge/
 | `JAM-02` | [x] | Architecture Decision Records (ADRs) | Short ADRs in `docs/decisions/` covering: JWT signing/validation (RS256 + JWKS vs shared secret), DB migrations (Flyway), Config Server (`native` + GitHub modes), concurrency locking for recruitment, API error format (`ProblemDetail`), and build layout (standalone `pom.xml` per service) | `JAM-01` |
 | `JAM-03` | [x] | Config Server | `infrastructure/config-server` Spring Boot app, local `native` config directory for fast dev + GitHub-backed profile config, Actuator health endpoint | `JAM-02` |
 | `JAM-04` | [x] | Eureka Service Discovery | `infrastructure/eureka-server` wired to Config Server, standalone dev config, dashboard reachable | `JAM-03` |
-| `JAM-05` | [ ] | Spring Cloud Gateway | `infrastructure/gateway` registered with Eureka, service-discovery routes, centralized CORS config, Actuator health | `JAM-04` |
+| `JAM-05` | [x] | Spring Cloud Gateway | `infrastructure/gateway` registered with Eureka, service-discovery routes, centralized CORS config, Actuator health | `JAM-04` |
 | `JAM-06` | [ ] | Backend service skeletons | Empty runnable skeletons for `identity-service`, `collaboration-service`, `ai-discovery-service` with Config/Eureka wiring, Actuator health, and standard `ProblemDetail` error handler baseline | `JAM-05` |
 | `JAM-07` | [ ] | PostgreSQL & baseline Docker Compose | `deployment/docker-compose.yml` for PostgreSQL (init script creating `identity_db` & `collaboration_db`), Config Server, Eureka, Gateway, and service skeletons; verify registration & Gateway routing end to end | `JAM-06` |
 | `JAM-08` | [ ] | Baseline CI workflow | `.github/workflows/ci.yml` compiling and running tests for infrastructure and backend services on push/PR | `JAM-06` |
