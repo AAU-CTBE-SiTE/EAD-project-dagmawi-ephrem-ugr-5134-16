@@ -1,0 +1,25 @@
+server:
+  port: ${AI_DISCOVERY_SERVICE_PORT:8083}
+
+spring:
+  application:
+    name: ai-discovery-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  cloud:
+    config:
+      fail-fast: ${CONFIG_FAIL_FAST:false}
+  mvc:
+    problemdetails:
+      enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
