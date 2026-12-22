@@ -19,6 +19,13 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+jambridge:
+  jwt:
+    issuer: https://identity.jambridge.local
+    access-token-ttl-seconds: 3600
+    key-id: jambridge-test-rsa-1
+    generate-ephemeral-key-if-missing: true
+
 eureka:
   client:
     enabled: false
