@@ -36,14 +36,26 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(EmailAlreadyExistsException.class)
-    public ProblemDetail handleEmailConflict(EmailAlreadyExistsException ex, HttpServletRequest request) {
+    @ExceptionHandler({EmailAlreadyExistsException.class, ProfileAlreadyExistsException.class})
+    public ProblemDetail handleConflict(RuntimeException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT,
                 ex.getMessage()
         );
         problem.setType(URI.create("urn:jambridge:error:conflict"));
         problem.setTitle("Conflict");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return problem;
+    }
+
+    @ExceptionHandler(ProfileNotFoundException.class)
+    public ProblemDetail handleNotFound(ProfileNotFoundException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage()
+        );
+        problem.setType(URI.create("urn:jambridge:error:not-found"));
+        problem.setTitle("Not Found");
         problem.setInstance(URI.create(request.getRequestURI()));
         return problem;
     }
