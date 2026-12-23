@@ -1,12 +1,16 @@
 package com.jambridge.identity.service;
 
+import com.jambridge.identity.dto.MusicianSearchCriteria;
+import com.jambridge.identity.dto.PagedResponse;
 import com.jambridge.identity.dto.ProfileResponse;
+import com.jambridge.identity.dto.ProfileSummaryResponse;
 import com.jambridge.identity.dto.UpsertProfileRequest;
 import com.jambridge.identity.entity.MusicianProfile;
 import com.jambridge.identity.entity.User;
 import com.jambridge.identity.exception.ProfileAlreadyExistsException;
 import com.jambridge.identity.exception.ProfileNotFoundException;
 import com.jambridge.identity.repository.MusicianProfileRepository;
+import com.jambridge.identity.repository.MusicianProfileSpecifications;
 import com.jambridge.identity.repository.UserRepository;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -14,11 +18,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ProfileService {
+
+    private static final int MAX_PAGE_SIZE = 50;
 
     private final MusicianProfileRepository profileRepository;
     private final UserRepository userRepository;
@@ -84,6 +94,40 @@ public class ProfileService {
             throw new ProfileNotFoundException("Musician profile not found");
         }
         return toResponse(profile);
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<ProfileResponse> searchMusicians(
+            MusicianSearchCriteria criteria,
+            int page,
+            int size,
+            String sortBy
+    ) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Sort sort = resolveSort(sortBy);
+        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
+
+        Page<ProfileResponse> results = profileRepository
+                .findAll(MusicianProfileSpecifications.matching(criteria), pageable)
+                .map(ProfileService::toResponse);
+        return PagedResponse.from(results);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProfileSummaryResponse> batchLookupProfiles(Set<UUID> userIds, UUID requesterUserId) {
+        return profileRepository.findByUserIdIn(userIds).stream()
+                .filter(profile -> profile.isDiscoverable() || profile.getUser().getId().equals(requesterUserId))
+                .map(ProfileService::toSummary)
+                .toList();
+    }
+
+    private static Sort resolveSort(String sortBy) {
+        if ("name".equalsIgnoreCase(sortBy)) {
+            return Sort.by(Sort.Order.asc("displayName").ignoreCase(), Sort.Order.asc("id"));
+        }
+        // Default: newest first, with id tie-breaker for deterministic pagination.
+        return Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"));
     }
 
     private void applyMutableFields(MusicianProfile profile, UpsertProfileRequest request) {
@@ -158,6 +202,20 @@ public class ProfileService {
                 skills,
                 profile.getCreatedAt(),
                 profile.getUpdatedAt()
+        );
+    }
+
+    public static ProfileSummaryResponse toSummary(MusicianProfile profile) {
+        List<String> roles = profile.getMusicalRoles().stream().sorted().toList();
+        return new ProfileSummaryResponse(
+                profile.getUser().getId(),
+                profile.getDisplayName(),
+                profile.getExperienceLevel(),
+                profile.getCollaborationMode(),
+                profile.getCity(),
+                profile.getCountry(),
+                roles,
+                profile.isDiscoverable()
         );
     }
 }

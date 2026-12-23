@@ -1,10 +1,13 @@
 package com.jambridge.identity.controller;
 
+import com.jambridge.identity.dto.BatchProfileLookupRequest;
 import com.jambridge.identity.dto.ProfileResponse;
+import com.jambridge.identity.dto.ProfileSummaryResponse;
 import com.jambridge.identity.dto.UpdateDiscoverabilityRequest;
 import com.jambridge.identity.dto.UpsertProfileRequest;
 import com.jambridge.identity.service.ProfileService;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -69,5 +72,14 @@ public class ProfileController {
     ) {
         UUID requesterUserId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.ok(profileService.getProfileByUserId(userId, requesterUserId));
+    }
+
+    @PostMapping("/batch")
+    public ResponseEntity<List<ProfileSummaryResponse>> batchLookup(
+            @Valid @RequestBody BatchProfileLookupRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID requesterUserId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(profileService.batchLookupProfiles(request.userIds(), requesterUserId));
     }
 }
