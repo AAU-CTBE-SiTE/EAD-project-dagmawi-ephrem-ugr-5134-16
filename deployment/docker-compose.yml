@@ -78,6 +78,8 @@ services:
       EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
       GATEWAY_PORT: 8080
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      JWT_ISSUER: ${JWT_ISSUER:-https://identity.jambridge.local}
+      JWT_JWKS_URI: http://identity-service:8081/oauth2/jwks
     ports:
       - "8080:8080"
     healthcheck:
@@ -108,6 +110,7 @@ services:
       IDENTITY_DB_URL: jdbc:postgresql://postgres:5432/identity_db
       POSTGRES_USER: ${POSTGRES_USER:-jambridge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
+      JWT_ISSUER: ${JWT_ISSUER:-https://identity.jambridge.local}
     ports:
       - "8081:8081"
     healthcheck:
@@ -138,6 +141,8 @@ services:
       COLLABORATION_DB_URL: jdbc:postgresql://postgres:5432/collaboration_db
       POSTGRES_USER: ${POSTGRES_USER:-jambridge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
+      JWT_ISSUER: ${JWT_ISSUER:-https://identity.jambridge.local}
+      JWT_JWKS_URI: http://identity-service:8081/oauth2/jwks
     ports:
       - "8082:8082"
     healthcheck:
@@ -165,6 +170,8 @@ services:
       AI_DISCOVERY_SERVICE_PORT: 8083
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      JWT_ISSUER: ${JWT_ISSUER:-https://identity.jambridge.local}
+      JWT_JWKS_URI: http://identity-service:8081/oauth2/jwks
     ports:
       - "8083:8083"
     healthcheck:

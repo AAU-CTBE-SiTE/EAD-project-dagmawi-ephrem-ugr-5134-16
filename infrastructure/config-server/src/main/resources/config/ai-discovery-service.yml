@@ -8,3 +8,8 @@ spring:
       chat:
         options:
           model: ${OLLAMA_MODEL:qwen2.5:3b}
+
+jambridge:
+  jwt:
+    issuer: ${JWT_ISSUER:https://identity.jambridge.local}
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/oauth2/jwks}

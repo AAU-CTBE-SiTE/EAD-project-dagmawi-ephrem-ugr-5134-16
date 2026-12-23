@@ -94,7 +94,7 @@ jam-bridge/
 | --- | :---: | --- | --- | --- |
 | `JAM-09` | [x] | Identity DB schema & Flyway | PostgreSQL datasource (`ddl-auto: validate`), Flyway migrations for users, roles, musician profiles, musical roles, genres, skills, and indexes | `JAM-07` |
 | `JAM-10` | [x] | Registration, login & JWT security | BCrypt password hashing, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, JWT issuance, public key/JWKS (or agreed validation config), Spring Security RBAC | `JAM-09` |
-| `JAM-11` | [ ] | Cross-service JWT validation baseline | Consistent JWT validation filter/resource-server config for Gateway and downstream services (`collaboration-service`, `ai-discovery-service`) with clear 401/403 `ProblemDetail` responses | `JAM-10` |
+| `JAM-11` | [x] | Cross-service JWT validation baseline | Consistent JWT validation filter/resource-server config for Gateway and downstream services (`collaboration-service`, `ai-discovery-service`) with clear 401/403 `ProblemDetail` responses | `JAM-10` |
 | `JAM-12` | [ ] | Musician profile CRUD & discoverability | Create/read/update own profile with multiple musical roles, genres, skills, experience level, location, collaboration mode (`REMOTE`/`ONSITE`/`HYBRID`), and discoverability toggle | `JAM-10` |
 | `JAM-13` | [ ] | Musician discovery & batch lookup APIs | Paginated search/filter endpoint (roles, genres, experience, skills, location, collaboration mode; respects discoverability) + lightweight batch profile summary endpoint by user IDs for `collaboration-service`/UI | `JAM-12` |
 | `JAM-14` | [ ] | Identity service tests | JUnit 5 + Mockito unit tests and security/controller slice tests for registration, duplicate email, login, JWT validation, profile ownership checks, and discovery filters | `JAM-13` |

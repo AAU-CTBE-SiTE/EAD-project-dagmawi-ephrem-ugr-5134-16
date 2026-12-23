@@ -50,3 +50,8 @@ spring:
               uri: lb://ai-discovery-service
               predicates:
                 - Path=/api/v1/ai/**
+
+jambridge:
+  jwt:
+    issuer: ${JWT_ISSUER:https://identity.jambridge.local}
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/oauth2/jwks}
