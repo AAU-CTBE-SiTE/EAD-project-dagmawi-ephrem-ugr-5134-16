@@ -97,7 +97,7 @@ jam-bridge/
 | `JAM-11` | [x] | Cross-service JWT validation baseline | Consistent JWT validation filter/resource-server config for Gateway and downstream services (`collaboration-service`, `ai-discovery-service`) with clear 401/403 `ProblemDetail` responses | `JAM-10` |
 | `JAM-12` | [x] | Musician profile CRUD & discoverability | Create/read/update own profile with multiple musical roles, genres, skills, experience level, location, collaboration mode (`REMOTE`/`ONSITE`/`HYBRID`), and discoverability toggle | `JAM-10` |
 | `JAM-13` | [x] | Musician discovery & batch lookup APIs | Paginated search/filter endpoint (roles, genres, experience, skills, location, collaboration mode; respects discoverability) + lightweight batch profile summary endpoint by user IDs for `collaboration-service`/UI | `JAM-12` |
-| `JAM-14` | [ ] | Identity service tests | JUnit 5 + Mockito unit tests and security/controller slice tests for registration, duplicate email, login, JWT validation, profile ownership checks, and discovery filters | `JAM-13` |
+| `JAM-14` | [x] | Identity service tests | JUnit 5 + Mockito unit tests and security/controller slice tests for registration, duplicate email, login, JWT validation, profile ownership checks, and discovery filters | `JAM-13` |
 
 ### Phase 3 — Collaboration Lifecycle (`collaboration-service`)
 
