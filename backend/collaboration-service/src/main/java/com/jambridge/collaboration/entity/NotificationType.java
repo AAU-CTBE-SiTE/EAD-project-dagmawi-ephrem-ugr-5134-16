@@ -1,0 +1,12 @@
+package com.jambridge.collaboration.entity;
+
+public enum NotificationType {
+    APPLICATION_SUBMITTED,
+    APPLICATION_WITHDRAWN,
+    APPLICATION_ACCEPTED,
+    APPLICATION_REJECTED,
+    PROJECT_CREATED,
+    MEMBER_JOINED,
+    TASK_ASSIGNED,
+    PROJECT_STATUS_CHANGED
+}

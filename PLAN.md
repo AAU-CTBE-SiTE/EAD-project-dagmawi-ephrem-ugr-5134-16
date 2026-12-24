@@ -103,7 +103,7 @@ jam-bridge/
 
 | ID | Status | Task | Key Deliverables / Done Criteria | Depends On |
 | --- | :---: | --- | --- | --- |
-| `JAM-15` | [ ] | Collaboration DB schema & Flyway | PostgreSQL datasource (`ddl-auto: validate`), Flyway migrations for opportunities, role requirements/positions, applications, projects, project members, tasks, notifications; unique constraints for `(opportunity_id, applicant_id)` active apps and `projects(opportunity_id)` | `JAM-11` |
+| `JAM-15` | [x] | Collaboration DB schema & Flyway | PostgreSQL datasource (`ddl-auto: validate`), Flyway migrations for opportunities, role requirements/positions, applications, projects, project members, tasks, notifications; unique constraints for `(opportunity_id, applicant_id)` active apps and `projects(opportunity_id)` | `JAM-11` |
 | `JAM-16` | [ ] | Opportunities CRUD & lifecycle | Create/edit/publish opportunities with required musical roles, available positions, genre, experience, location, mode, optional deadline; enforce lifecycle transitions (`DRAFT`, `OPEN`, `PAUSED`, `FILLED`, `CLOSED`, `EXPIRED` including lazy expiration check) | `JAM-15` |
 | `JAM-17` | [ ] | Opportunity discovery & filtering | Paginated search/filter API across roles, genres, experience, location, mode, status, and non-expired deadlines | `JAM-16` |
 | `JAM-18` | [ ] | Application submission & withdrawal | Apply to open opportunity (prevent self-application, duplicates, closed/expired/filled opportunities), applicant/owner listing endpoints, withdraw pending application | `JAM-16` |
