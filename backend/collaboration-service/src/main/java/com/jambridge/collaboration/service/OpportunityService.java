@@ -1,6 +1,8 @@
 package com.jambridge.collaboration.service;
 
 import com.jambridge.collaboration.dto.OpportunityResponse;
+import com.jambridge.collaboration.dto.OpportunitySearchCriteria;
+import com.jambridge.collaboration.dto.PagedResponse;
 import com.jambridge.collaboration.dto.RoleRequirementRequest;
 import com.jambridge.collaboration.dto.RoleRequirementResponse;
 import com.jambridge.collaboration.dto.UpsertOpportunityRequest;
@@ -11,6 +13,7 @@ import com.jambridge.collaboration.exception.ForbiddenOperationException;
 import com.jambridge.collaboration.exception.InvalidStateTransitionException;
 import com.jambridge.collaboration.exception.ResourceNotFoundException;
 import com.jambridge.collaboration.repository.OpportunityRepository;
+import com.jambridge.collaboration.repository.OpportunitySpecifications;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -18,11 +21,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OpportunityService {
+
+    private static final int MAX_PAGE_SIZE = 50;
 
     private final OpportunityRepository opportunityRepository;
 
@@ -59,6 +68,34 @@ public class OpportunityService {
         return opportunityRepository.findByCreatorIdOrderByCreatedAtDesc(creatorId).stream()
                 .map(opp -> toResponse(opp, now))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<OpportunityResponse> searchOpportunities(
+            OpportunitySearchCriteria criteria,
+            int page,
+            int size,
+            String sortBy
+    ) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(safePage, safeSize, resolveSort(sortBy));
+        Instant now = Instant.now();
+
+        Page<OpportunityResponse> results = opportunityRepository
+                .findAll(OpportunitySpecifications.matching(criteria, now), pageable)
+                .map(opp -> toResponse(opp, now));
+        return PagedResponse.from(results);
+    }
+
+    private static Sort resolveSort(String sortBy) {
+        if ("deadline".equalsIgnoreCase(sortBy)) {
+            return Sort.by(Sort.Order.asc("deadline"), Sort.Order.asc("id"));
+        }
+        if ("title".equalsIgnoreCase(sortBy)) {
+            return Sort.by(Sort.Order.asc("title").ignoreCase(), Sort.Order.asc("id"));
+        }
+        return Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"));
     }
 
     @Transactional(readOnly = true)
