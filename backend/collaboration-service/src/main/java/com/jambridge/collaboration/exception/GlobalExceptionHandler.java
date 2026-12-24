@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
@@ -71,6 +72,18 @@ public class GlobalExceptionHandler {
         );
         problem.setType(URI.create("urn:jambridge:error:forbidden"));
         problem.setTitle("Forbidden");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return problem;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "The request conflicts with an existing record or constraint"
+        );
+        problem.setType(URI.create("urn:jambridge:error:conflict"));
+        problem.setTitle("Conflict");
         problem.setInstance(URI.create(request.getRequestURI()));
         return problem;
     }
