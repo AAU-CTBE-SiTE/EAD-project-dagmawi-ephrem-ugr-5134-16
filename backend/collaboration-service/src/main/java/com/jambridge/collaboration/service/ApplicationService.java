@@ -1,5 +1,6 @@
 package com.jambridge.collaboration.service;
 
+import com.jambridge.collaboration.dto.ApplicationDecisionResponse;
 import com.jambridge.collaboration.dto.ApplicationResponse;
 import com.jambridge.collaboration.dto.SubmitApplicationRequest;
 import com.jambridge.collaboration.entity.Application;
@@ -7,12 +8,17 @@ import com.jambridge.collaboration.entity.ApplicationStatus;
 import com.jambridge.collaboration.entity.Opportunity;
 import com.jambridge.collaboration.entity.OpportunityRoleRequirement;
 import com.jambridge.collaboration.entity.OpportunityStatus;
+import com.jambridge.collaboration.entity.Project;
+import com.jambridge.collaboration.entity.ProjectMember;
+import com.jambridge.collaboration.entity.ProjectMemberRole;
 import com.jambridge.collaboration.exception.ForbiddenOperationException;
 import com.jambridge.collaboration.exception.InvalidStateTransitionException;
 import com.jambridge.collaboration.exception.ResourceNotFoundException;
 import com.jambridge.collaboration.repository.ApplicationRepository;
 import com.jambridge.collaboration.repository.OpportunityRepository;
 import com.jambridge.collaboration.repository.OpportunityRoleRequirementRepository;
+import com.jambridge.collaboration.repository.ProjectMemberRepository;
+import com.jambridge.collaboration.repository.ProjectRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -26,15 +32,21 @@ public class ApplicationService {
     private final ApplicationRepository applicationRepository;
     private final OpportunityRepository opportunityRepository;
     private final OpportunityRoleRequirementRepository roleRequirementRepository;
+    private final ProjectRepository projectRepository;
+    private final ProjectMemberRepository projectMemberRepository;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
             OpportunityRepository opportunityRepository,
-            OpportunityRoleRequirementRepository roleRequirementRepository
+            OpportunityRoleRequirementRepository roleRequirementRepository,
+            ProjectRepository projectRepository,
+            ProjectMemberRepository projectMemberRepository
     ) {
         this.applicationRepository = applicationRepository;
         this.opportunityRepository = opportunityRepository;
         this.roleRequirementRepository = roleRequirementRepository;
+        this.projectRepository = projectRepository;
+        this.projectMemberRepository = projectMemberRepository;
     }
 
     @Transactional
@@ -142,6 +154,129 @@ public class ApplicationService {
         }
         application.setStatus(ApplicationStatus.WITHDRAWN);
         return toResponse(application);
+    }
+
+    @Transactional
+    public ApplicationDecisionResponse acceptApplication(UUID applicationId, UUID ownerId) {
+        // 1. Fetch only the scalar opportunityId so the Application entity is NOT cached before locking.
+        UUID opportunityId = applicationRepository.findOpportunityIdById(applicationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
+
+        // 2. Always lock Opportunity FIRST (consistent lock order prevents deadlocks across roles
+        //    and serializes first-accept project creation).
+        Opportunity opportunity = opportunityRepository.findByIdForUpdate(opportunityId)
+                .orElseThrow(() -> new ResourceNotFoundException("Opportunity not found"));
+        if (!opportunity.getCreatorId().equals(ownerId)) {
+            throw new ForbiddenOperationException("Only the opportunity creator can accept applications");
+        }
+
+        Instant now = Instant.now();
+        OpportunityStatus effective = OpportunityService.effectiveStatus(opportunity, now);
+        if (effective != OpportunityStatus.OPEN && effective != OpportunityStatus.PAUSED) {
+            throw new InvalidStateTransitionException(
+                    "Cannot accept applications for an opportunity with status " + effective
+            );
+        }
+
+        // 3. Load Application fresh AFTER holding the Opportunity lock so we never see stale state.
+        Application application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
+        if (application.getStatus() != ApplicationStatus.PENDING) {
+            throw new InvalidStateTransitionException(
+                    "Only PENDING applications can be accepted (current status: " + application.getStatus() + ")"
+            );
+        }
+
+        // 4. Lock the target role requirement row before checking & incrementing filledPositions.
+        OpportunityRoleRequirement roleReq = roleRequirementRepository
+                .findByIdForUpdate(application.getRoleRequirement().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Role requirement not found"));
+        if (!roleReq.hasRemainingPositions()) {
+            throw new InvalidStateTransitionException(
+                    "No remaining positions for role '" + roleReq.getMusicalRole() + "'"
+            );
+        }
+
+        // 5. Commit decision + slot increment + auto-project/membership + FILLED check atomically.
+        application.decide(ApplicationStatus.ACCEPTED, ownerId);
+        roleReq.incrementFilledPositions();
+
+        Optional<Project> existingProject = projectRepository.findByOpportunityId(opportunity.getId());
+        Project project;
+        boolean projectCreated;
+        if (existingProject.isPresent()) {
+            project = existingProject.get();
+            projectCreated = false;
+        } else {
+            project = projectRepository.save(new Project(
+                    opportunity,
+                    opportunity.getCreatorId(),
+                    opportunity.getTitle(),
+                    opportunity.getDescription()
+            ));
+            projectMemberRepository.save(new ProjectMember(
+                    project,
+                    opportunity.getCreatorId(),
+                    ProjectMemberRole.OWNER,
+                    null
+            ));
+            projectCreated = true;
+        }
+
+        if (!projectMemberRepository.existsByProjectIdAndUserId(project.getId(), application.getApplicantId())) {
+            projectMemberRepository.save(new ProjectMember(
+                    project,
+                    application.getApplicantId(),
+                    ProjectMemberRole.MEMBER,
+                    roleReq.getMusicalRole()
+            ));
+        }
+
+        List<OpportunityRoleRequirement> allRoles = roleRequirementRepository.findByOpportunityId(opportunity.getId());
+        boolean allFilled = !allRoles.isEmpty()
+                && allRoles.stream().allMatch(r -> r.getFilledPositions() >= r.getOpenPositions());
+        if (allFilled) {
+            opportunity.setStatus(OpportunityStatus.FILLED);
+        }
+
+        return new ApplicationDecisionResponse(
+                toResponse(application),
+                project.getId(),
+                projectCreated,
+                OpportunityService.effectiveStatus(opportunity, now)
+        );
+    }
+
+    @Transactional
+    public ApplicationDecisionResponse rejectApplication(UUID applicationId, UUID ownerId) {
+        UUID opportunityId = applicationRepository.findOpportunityIdById(applicationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
+
+        Opportunity opportunity = opportunityRepository.findByIdForUpdate(opportunityId)
+                .orElseThrow(() -> new ResourceNotFoundException("Opportunity not found"));
+        if (!opportunity.getCreatorId().equals(ownerId)) {
+            throw new ForbiddenOperationException("Only the opportunity creator can reject applications");
+        }
+
+        Application application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
+        if (application.getStatus() != ApplicationStatus.PENDING) {
+            throw new InvalidStateTransitionException(
+                    "Only PENDING applications can be rejected (current status: " + application.getStatus() + ")"
+            );
+        }
+
+        application.decide(ApplicationStatus.REJECTED, ownerId);
+        UUID existingProjectId = projectRepository.findByOpportunityId(opportunity.getId())
+                .map(Project::getId)
+                .orElse(null);
+
+        return new ApplicationDecisionResponse(
+                toResponse(application),
+                existingProjectId,
+                false,
+                OpportunityService.effectiveStatus(opportunity, Instant.now())
+        );
     }
 
     private static String blankToNull(String value) {

@@ -1,5 +1,6 @@
 package com.jambridge.collaboration.controller;
 
+import com.jambridge.collaboration.dto.ApplicationDecisionResponse;
 import com.jambridge.collaboration.dto.ApplicationResponse;
 import com.jambridge.collaboration.dto.SubmitApplicationRequest;
 import com.jambridge.collaboration.service.ApplicationService;
@@ -67,5 +68,23 @@ public class ApplicationController {
     ) {
         UUID requesterId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.ok(applicationService.withdrawApplication(applicationId, requesterId));
+    }
+
+    @PostMapping("/api/v1/applications/{applicationId}/accept")
+    public ResponseEntity<ApplicationDecisionResponse> acceptApplication(
+            @PathVariable UUID applicationId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID ownerId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(applicationService.acceptApplication(applicationId, ownerId));
+    }
+
+    @PostMapping("/api/v1/applications/{applicationId}/reject")
+    public ResponseEntity<ApplicationDecisionResponse> rejectApplication(
+            @PathVariable UUID applicationId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID ownerId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(applicationService.rejectApplication(applicationId, ownerId));
     }
 }
