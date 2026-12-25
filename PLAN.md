@@ -110,7 +110,7 @@ jam-bridge/
 | `JAM-19` | [x] | Transaction-safe recruitment & auto-project | Owner accept/reject workflow using pessimistic locking (`SELECT ... FOR UPDATE`) to prevent overfilling positions; auto-create project on first accepted application and add subsequent accepted applicants to the same project; auto-mark role/opportunity `FILLED` when capacity is reached | `JAM-18` |
 | `JAM-20` | [x] | Project workspace, membership & tasks | Project read/update endpoints, ownership & membership rules, visibility (`PUBLIC`, `PRIVATE`, `INVITATION_ONLY` initially constrained), lifecycle (`ACTIVE`, `COMPLETED`, `CANCELLED`), simple task CRUD (create, assign to member, status update) | `JAM-19` |
 | `JAM-21` | [x] | Persistent in-app notifications | Notification entity + service hooks triggered on application submitted/withdrawn/accepted/rejected, project created/member joined, task assigned, project status changed; list, unread count, mark read/all read | `JAM-20` |
-| `JAM-22` | [ ] | Collaboration service tests | JUnit 5 + Mockito unit/integration tests covering lifecycle transitions, unauthorized access, duplicate prevention, concurrent acceptance / overfill protection, auto-project creation, and notifications | `JAM-21` |
+| `JAM-22` | [x] | Collaboration service tests | JUnit 5 + Mockito unit/integration tests covering lifecycle transitions, unauthorized access, duplicate prevention, concurrent acceptance / overfill protection, auto-project creation, and notifications | `JAM-21` |
 
 ### Phase 4 — AI Discovery (`ai-discovery-service`)
 
