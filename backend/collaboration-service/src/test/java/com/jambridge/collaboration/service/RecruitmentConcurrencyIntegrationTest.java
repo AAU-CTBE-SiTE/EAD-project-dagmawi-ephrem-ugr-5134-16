@@ -12,6 +12,7 @@ import com.jambridge.collaboration.entity.OpportunityStatus;
 import com.jambridge.collaboration.entity.Project;
 import com.jambridge.collaboration.exception.InvalidStateTransitionException;
 import com.jambridge.collaboration.repository.ApplicationRepository;
+import com.jambridge.collaboration.repository.NotificationRepository;
 import com.jambridge.collaboration.repository.OpportunityRepository;
 import com.jambridge.collaboration.repository.OpportunityRoleRequirementRepository;
 import com.jambridge.collaboration.repository.ProjectMemberRepository;
@@ -49,8 +50,12 @@ class RecruitmentConcurrencyIntegrationTest {
     @Autowired
     private ProjectMemberRepository projectMemberRepository;
 
+    @Autowired
+    private NotificationRepository notificationRepository;
+
     @AfterEach
     void cleanup() {
+        notificationRepository.deleteAll();
         projectMemberRepository.deleteAll();
         projectRepository.deleteAll();
         applicationRepository.deleteAll();

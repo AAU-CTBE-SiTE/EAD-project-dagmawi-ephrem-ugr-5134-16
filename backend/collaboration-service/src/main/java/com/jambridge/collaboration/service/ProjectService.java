@@ -5,6 +5,7 @@ import com.jambridge.collaboration.dto.ProjectResponse;
 import com.jambridge.collaboration.dto.ProjectTaskResponse;
 import com.jambridge.collaboration.dto.UpdateProjectRequest;
 import com.jambridge.collaboration.dto.UpsertTaskRequest;
+import com.jambridge.collaboration.entity.NotificationType;
 import com.jambridge.collaboration.entity.Project;
 import com.jambridge.collaboration.entity.ProjectMember;
 import com.jambridge.collaboration.entity.ProjectMemberRole;
@@ -30,15 +31,18 @@ public class ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectMemberRepository projectMemberRepository;
     private final ProjectTaskRepository projectTaskRepository;
+    private final NotificationService notificationService;
 
     public ProjectService(
             ProjectRepository projectRepository,
             ProjectMemberRepository projectMemberRepository,
-            ProjectTaskRepository projectTaskRepository
+            ProjectTaskRepository projectTaskRepository,
+            NotificationService notificationService
     ) {
         this.projectRepository = projectRepository;
         this.projectMemberRepository = projectMemberRepository;
         this.projectTaskRepository = projectTaskRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +91,18 @@ public class ProjectService {
             );
         }
         project.setStatus(targetStatus);
+        for (ProjectMember member : projectMemberRepository.findByProjectIdOrderByJoinedAtAsc(projectId)) {
+            if (!member.getUserId().equals(requesterId)) {
+                notificationService.create(
+                        member.getUserId(),
+                        NotificationType.PROJECT_STATUS_CHANGED,
+                        "Project status updated",
+                        "\"" + project.getTitle() + "\" is now " + targetStatus + ".",
+                        "PROJECT",
+                        project.getId()
+                );
+            }
+        }
         return toProjectResponse(project);
     }
 
@@ -158,6 +174,16 @@ public class ProjectService {
                 request.assigneeId(),
                 requesterId
         ));
+        if (request.assigneeId() != null && !request.assigneeId().equals(requesterId)) {
+            notificationService.create(
+                    request.assigneeId(),
+                    NotificationType.TASK_ASSIGNED,
+                    "New task assigned",
+                    "You were assigned \"" + task.getTitle() + "\" in \"" + project.getTitle() + "\".",
+                    "TASK",
+                    task.getId()
+            );
+        }
         return toTaskResponse(task);
     }
 
@@ -169,9 +195,22 @@ public class ProjectService {
         ProjectTask task = findTaskInProjectOrThrow(projectId, taskId);
         validateAssignee(projectId, request.assigneeId());
 
+        UUID previousAssigneeId = task.getAssigneeId();
         task.setTitle(request.title().trim());
         task.setDescription(blankToNull(request.description()));
         task.setAssigneeId(request.assigneeId());
+        if (request.assigneeId() != null
+                && !request.assigneeId().equals(previousAssigneeId)
+                && !request.assigneeId().equals(requesterId)) {
+            notificationService.create(
+                    request.assigneeId(),
+                    NotificationType.TASK_ASSIGNED,
+                    "Task assigned to you",
+                    "You were assigned \"" + task.getTitle() + "\" in \"" + project.getTitle() + "\".",
+                    "TASK",
+                    task.getId()
+            );
+        }
         return toTaskResponse(task);
     }
 

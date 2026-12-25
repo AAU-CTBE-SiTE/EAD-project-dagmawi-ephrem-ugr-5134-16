@@ -5,6 +5,7 @@ import com.jambridge.collaboration.dto.ApplicationResponse;
 import com.jambridge.collaboration.dto.SubmitApplicationRequest;
 import com.jambridge.collaboration.entity.Application;
 import com.jambridge.collaboration.entity.ApplicationStatus;
+import com.jambridge.collaboration.entity.NotificationType;
 import com.jambridge.collaboration.entity.Opportunity;
 import com.jambridge.collaboration.entity.OpportunityRoleRequirement;
 import com.jambridge.collaboration.entity.OpportunityStatus;
@@ -34,19 +35,22 @@ public class ApplicationService {
     private final OpportunityRoleRequirementRepository roleRequirementRepository;
     private final ProjectRepository projectRepository;
     private final ProjectMemberRepository projectMemberRepository;
+    private final NotificationService notificationService;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
             OpportunityRepository opportunityRepository,
             OpportunityRoleRequirementRepository roleRequirementRepository,
             ProjectRepository projectRepository,
-            ProjectMemberRepository projectMemberRepository
+            ProjectMemberRepository projectMemberRepository,
+            NotificationService notificationService
     ) {
         this.applicationRepository = applicationRepository;
         this.opportunityRepository = opportunityRepository;
         this.roleRequirementRepository = roleRequirementRepository;
         this.projectRepository = projectRepository;
         this.projectMemberRepository = projectMemberRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -106,6 +110,14 @@ public class ApplicationService {
                     new Application(opportunity, roleReq, applicantId, cleanedMessage)
             );
         }
+        notificationService.create(
+                opportunity.getCreatorId(),
+                NotificationType.APPLICATION_SUBMITTED,
+                "New application received",
+                "A musician applied for " + roleReq.getMusicalRole() + " on \"" + opportunity.getTitle() + "\".",
+                "OPPORTUNITY",
+                opportunity.getId()
+        );
         return toResponse(application);
     }
 
@@ -153,6 +165,15 @@ public class ApplicationService {
             );
         }
         application.setStatus(ApplicationStatus.WITHDRAWN);
+        Opportunity opportunity = application.getOpportunity();
+        notificationService.create(
+                opportunity.getCreatorId(),
+                NotificationType.APPLICATION_WITHDRAWN,
+                "Application withdrawn",
+                "An applicant withdrew their application for \"" + opportunity.getTitle() + "\".",
+                "APPLICATION",
+                application.getId()
+        );
         return toResponse(application);
     }
 
@@ -232,6 +253,38 @@ public class ApplicationService {
             ));
         }
 
+        notificationService.create(
+                application.getApplicantId(),
+                NotificationType.APPLICATION_ACCEPTED,
+                "Application accepted",
+                "You were accepted for " + roleReq.getMusicalRole() + " on \"" + opportunity.getTitle() + "\".",
+                "PROJECT",
+                project.getId()
+        );
+        if (projectCreated) {
+            notificationService.create(
+                    opportunity.getCreatorId(),
+                    NotificationType.PROJECT_CREATED,
+                    "Project workspace created",
+                    "Your project \"" + project.getTitle() + "\" is now active.",
+                    "PROJECT",
+                    project.getId()
+            );
+        } else {
+            for (ProjectMember member : projectMemberRepository.findByProjectIdOrderByJoinedAtAsc(project.getId())) {
+                if (!member.getUserId().equals(application.getApplicantId())) {
+                    notificationService.create(
+                            member.getUserId(),
+                            NotificationType.MEMBER_JOINED,
+                            "New project member joined",
+                            "A new " + roleReq.getMusicalRole() + " joined \"" + project.getTitle() + "\".",
+                            "PROJECT",
+                            project.getId()
+                    );
+                }
+            }
+        }
+
         List<OpportunityRoleRequirement> allRoles = roleRequirementRepository.findByOpportunityId(opportunity.getId());
         boolean allFilled = !allRoles.isEmpty()
                 && allRoles.stream().allMatch(r -> r.getFilledPositions() >= r.getOpenPositions());
@@ -267,6 +320,14 @@ public class ApplicationService {
         }
 
         application.decide(ApplicationStatus.REJECTED, ownerId);
+        notificationService.create(
+                application.getApplicantId(),
+                NotificationType.APPLICATION_REJECTED,
+                "Application update",
+                "Your application for \"" + opportunity.getTitle() + "\" was not selected.",
+                "APPLICATION",
+                application.getId()
+        );
         UUID existingProjectId = projectRepository.findByOpportunityId(opportunity.getId())
                 .map(Project::getId)
                 .orElse(null);
