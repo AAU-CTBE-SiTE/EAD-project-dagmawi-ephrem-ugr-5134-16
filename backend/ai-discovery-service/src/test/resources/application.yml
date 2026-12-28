@@ -2,9 +2,41 @@ spring:
   cloud:
     config:
       enabled: false
+  ai:
+    ollama:
+      base-url: http://127.0.0.1:11434
+      init:
+        pull-model-strategy: never
+      chat:
+        options:
+          model: qwen2.5:3b
 
 eureka:
   client:
     enabled: false
     register-with-eureka: false
     fetch-registry: false
+
+jambridge:
+  ai:
+    ollama:
+      health-check-enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      group:
+        ai:
+          include: ollama
+          show-details: always
+      status:
+        order:
+          - DOWN
+          - OUT_OF_SERVICE
+          - UP
+          - UNKNOWN
+          - DEGRADED

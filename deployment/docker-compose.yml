@@ -154,6 +154,25 @@ services:
     networks:
       - jambridge-net
 
+  # Optional local LLM container. Enable with: docker compose --profile ai up
+  # When using this container, set OLLAMA_BASE_URL=http://ollama:11434 for ai-discovery-service.
+  ollama:
+    image: ollama/ollama:latest
+    container_name: jambridge-ollama
+    profiles: ["ai"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - jambridge-net
+
   ai-discovery-service:
     build:
       context: ../backend/ai-discovery-service
@@ -170,6 +189,10 @@ services:
       AI_DISCOVERY_SERVICE_PORT: 8083
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-20}
+      OLLAMA_CONNECT_TIMEOUT_SECONDS: ${OLLAMA_CONNECT_TIMEOUT_SECONDS:-5}
+      OLLAMA_HEALTH_TIMEOUT_SECONDS: ${OLLAMA_HEALTH_TIMEOUT_SECONDS:-3}
+      OLLAMA_HEALTH_CHECK_ENABLED: ${OLLAMA_HEALTH_CHECK_ENABLED:-true}
       JWT_ISSUER: ${JWT_ISSUER:-https://identity.jambridge.local}
       JWT_JWKS_URI: http://identity-service:8081/oauth2/jwks
     ports:
@@ -185,6 +208,7 @@ services:
 
 volumes:
   postgres_data:
+  ollama_data:
 
 networks:
   jambridge-net:

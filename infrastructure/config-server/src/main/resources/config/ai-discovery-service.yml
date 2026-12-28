@@ -5,11 +5,35 @@ spring:
   ai:
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
       chat:
         options:
           model: ${OLLAMA_MODEL:qwen2.5:3b}
+          temperature: ${OLLAMA_TEMPERATURE:0.1}
 
 jambridge:
   jwt:
     issuer: ${JWT_ISSUER:https://identity.jambridge.local}
     jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/oauth2/jwks}
+  ai:
+    ollama:
+      connect-timeout: ${OLLAMA_CONNECT_TIMEOUT_SECONDS:5}s
+      read-timeout: ${OLLAMA_TIMEOUT_SECONDS:20}s
+      health-timeout: ${OLLAMA_HEALTH_TIMEOUT_SECONDS:3}s
+      health-check-enabled: ${OLLAMA_HEALTH_CHECK_ENABLED:true}
+
+management:
+  endpoint:
+    health:
+      group:
+        ai:
+          include: ollama
+          show-details: always
+      status:
+        order:
+          - DOWN
+          - OUT_OF_SERVICE
+          - UP
+          - UNKNOWN
+          - DEGRADED

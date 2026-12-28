@@ -116,7 +116,7 @@ jam-bridge/
 
 | ID | Status | Task | Key Deliverables / Done Criteria | Depends On |
 | --- | :---: | --- | --- | --- |
-| `JAM-23` | [ ] | Spring AI & Ollama setup | Configure Spring AI + Ollama client, externalized model name & timeout settings, health check, optional Ollama profile in `deployment/docker-compose.yml` | `JAM-11` |
+| `JAM-23` | [x] | Spring AI & Ollama setup | Configure Spring AI + Ollama client, externalized model name & timeout settings, health check, optional Ollama profile in `deployment/docker-compose.yml` | `JAM-11` |
 | `JAM-24` | [ ] | Structured criteria extraction | Prompt templates and typed output schema mapping natural-language queries into structured musician/opportunity search criteria with validation | `JAM-23` |
 | `JAM-25` | [ ] | Read-only backend discovery integration | REST client/tools calling `identity-service` and `collaboration-service` discovery endpoints via Eureka/Gateway, forwarding the caller's JWT so hidden profiles and private/draft opportunities never leak | `JAM-13`, `JAM-17`, `JAM-24` |
 | `JAM-26` | [ ] | Grounded responses, refinement & fallback | Generate explanations grounded strictly in returned backend records, suggest query refinements, enforce read-only guarantee (no mutating actions), add timeouts & graceful fallback when Ollama is unavailable or returns invalid output | `JAM-25` |
