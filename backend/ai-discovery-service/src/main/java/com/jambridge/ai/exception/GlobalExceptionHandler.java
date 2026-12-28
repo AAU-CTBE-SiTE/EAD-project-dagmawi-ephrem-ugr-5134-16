@@ -1,5 +1,6 @@
 package com.jambridge.ai.exception;
 
+import com.jambridge.ai.client.BackendDiscoveryException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.LinkedHashMap;
@@ -81,6 +82,18 @@ public class GlobalExceptionHandler {
         );
         problem.setType(URI.create("urn:jambridge:error:ai-unavailable"));
         problem.setTitle("AI Service Unavailable");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return problem;
+    }
+
+    @ExceptionHandler(BackendDiscoveryException.class)
+    public ProblemDetail handleBackendDiscovery(BackendDiscoveryException ex, HttpServletRequest request) {
+        HttpStatus status = ex.isUnauthorized() ? HttpStatus.UNAUTHORIZED : HttpStatus.BAD_GATEWAY;
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, ex.getMessage());
+        problem.setType(URI.create(
+                ex.isUnauthorized() ? "urn:jambridge:error:unauthorized" : "urn:jambridge:error:downstream"
+        ));
+        problem.setTitle(ex.isUnauthorized() ? "Unauthorized" : "Downstream Discovery Error");
         problem.setInstance(URI.create(request.getRequestURI()));
         return problem;
     }

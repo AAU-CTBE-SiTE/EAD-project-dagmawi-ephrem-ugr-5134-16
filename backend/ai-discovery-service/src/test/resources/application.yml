@@ -21,6 +21,10 @@ jambridge:
   ai:
     ollama:
       health-check-enabled: false
+  clients:
+    identity-service-url: http://127.0.0.1:8081
+    collaboration-service-url: http://127.0.0.1:8082
+    use-load-balancer: false
 
 management:
   endpoints:

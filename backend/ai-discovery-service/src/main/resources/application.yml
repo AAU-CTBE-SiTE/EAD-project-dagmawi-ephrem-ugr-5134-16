@@ -37,6 +37,13 @@ jambridge:
       read-timeout: ${OLLAMA_TIMEOUT_SECONDS:20}s
       health-timeout: ${OLLAMA_HEALTH_TIMEOUT_SECONDS:3}s
       health-check-enabled: ${OLLAMA_HEALTH_CHECK_ENABLED:true}
+  clients:
+    identity-service-url: ${IDENTITY_SERVICE_URL:http://identity-service}
+    collaboration-service-url: ${COLLABORATION_SERVICE_URL:http://collaboration-service}
+    use-load-balancer: ${DISCOVERY_USE_LOAD_BALANCER:true}
+    connect-timeout: ${BACKEND_CLIENT_CONNECT_TIMEOUT_SECONDS:3}s
+    read-timeout: ${BACKEND_CLIENT_READ_TIMEOUT_SECONDS:5}s
+    max-results-per-source: ${DISCOVERY_MAX_RESULTS_PER_SOURCE:10}
 
 management:
   endpoints:
