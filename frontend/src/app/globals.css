@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/*
+ * JamBridge Dual-Mode Token System
+ * Primary (default): Soft Charcoal ("light dark") listening room — never pure #000000.
+ * Secondary toggle:  Broken White gallery canvas — zero peach/yellow cast.
+ */
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17171a;
+  --bg-elevated: #1e1e23;
+  --surface: #1f1f24;
+  --surface-soft: #27272e;
+  --surface-hover: #303039;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f2f2f0;
+  --ink-secondary: #a8a8b2;
+  --ink-muted: #767680;
+  --accent: #5c7fa8;
+  --accent-soft: rgba(92, 127, 168, 0.18);
+  --ring: #7ea3cf;
+  --header-bg: rgba(23, 23, 26, 0.72);
+  --status-open-bg: rgba(20, 83, 45, 0.42);
+  --status-open-fg: #86efac;
+  --status-open-border: rgba(134, 239, 172, 0.28);
+  --status-pending-bg: rgba(120, 53, 15, 0.4);
+  --status-pending-fg: #fcd34d;
+  --status-pending-border: rgba(252, 211, 77, 0.28);
+  --status-closed-bg: rgba(136, 19, 55, 0.4);
+  --status-closed-fg: #fda4af;
+  --status-closed-border: rgba(253, 164, 175, 0.28);
+  --grain-opacity: 0.032;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f6f3;
+  --bg-elevated: #fbfbfa;
+  --surface: #ffffff;
+  --surface-soft: #ecece7;
+  --surface-hover: #e2e2dc;
+  --border: rgba(20, 20, 20, 0.1);
+  --border-strong: rgba(20, 20, 20, 0.18);
+  --ink: #141414;
+  --ink-secondary: #54544f;
+  --ink-muted: #7b7b74;
+  --accent: #3d5a80;
+  --accent-soft: rgba(61, 90, 128, 0.12);
+  --ring: #3d5a80;
+  --header-bg: rgba(246, 246, 243, 0.78);
+  --status-open-bg: #dcfce7;
+  --status-open-fg: #14532d;
+  --status-open-border: rgba(20, 83, 45, 0.18);
+  --status-pending-bg: #fef3c7;
+  --status-pending-fg: #78350f;
+  --status-pending-border: rgba(120, 53, 15, 0.18);
+  --status-closed-bg: #ffe4e6;
+  --status-closed-fg: #881337;
+  --status-closed-border: rgba(136, 19, 55, 0.18);
+  --grain-opacity: 0.024;
+}
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", ui-sans-serif, system-ui;
+  --font-mono: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  min-block-size: 100dvh;
+}
+
+/* Tactile analog listening-room grain overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle editorial marquee */
+@keyframes jb-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.jb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: jb-marquee 38s linear infinite;
+}
+
+.jb-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle vinyl groove spin on hover */
+@keyframes jb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.jb-vinyl-spin {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .jb-vinyl-disc {
+  transform: translateX(26%) rotate(28deg);
+}
+
+.jb-vinyl-disc {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Popover styling with graceful fallback */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jb-marquee-track {
+    animation: none;
+  }
+  .jb-vinyl-disc,
+  .jb-vinyl-spin {
+    transition: none;
+  }
+  .group:hover .jb-vinyl-disc {
+    transform: none;
+  }
+}
