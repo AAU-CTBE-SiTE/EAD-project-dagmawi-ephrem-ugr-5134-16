@@ -49,7 +49,7 @@ export interface UserSummary {
 export interface AuthResponse {
   accessToken: string;
   tokenType: string;
-  expiresInSeconds: number;
+  expiresIn: number;
   user: UserSummary;
 }
 

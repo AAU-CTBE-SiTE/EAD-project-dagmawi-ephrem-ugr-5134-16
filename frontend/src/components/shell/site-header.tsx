@@ -1,9 +1,10 @@
 "use client";
 
-import { Bell, Menu, Moon, Plus, Search, Sparkles, Sun, X } from "lucide-react";
+import { Bell, LogOut, Menu, Moon, Plus, Search, Sparkles, Sun, User, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
+import { useAuth } from "@/components/auth/auth-context";
 import { useTheme } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,9 +18,13 @@ const NAV_ITEMS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const { user, isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [menuOpen, setMenuOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
+  const menuRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     setMounted(true);
@@ -27,7 +32,34 @@ export function SiteHeader() {
 
   React.useEffect(() => {
     setMobileOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
+
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const userInitial = user?.email?.charAt(0).toUpperCase() || "J";
+
+  const handleLogout = () => {
+    logout();
+    setMenuOpen(false);
+    router.push("/");
+  };
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/" || pathname.startsWith("/discover");
@@ -140,16 +172,60 @@ export function SiteHeader() {
             <Bell className="h-4 w-4" aria-hidden="true" />
           </Link>
 
-          <Button
-            asChild
-            size="sm"
-            className="hidden sm:inline-flex"
-          >
-            <Link href="/auth">
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Sign in</span>
-            </Link>
-          </Button>
+          {mounted && isAuthenticated ? (
+            <div ref={menuRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-expanded={menuOpen}
+                aria-haspopup="true"
+                aria-label="Account menu"
+                className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] pl-1.5 pr-3 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-soft)]"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--ink)] font-mono text-[11px] font-bold text-[var(--bg)]">
+                  {userInitial}
+                </span>
+                <span className="max-w-[120px] truncate">{user?.email}</span>
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-2 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)]">
+                  <div className="border-b border-[var(--border)] px-3 py-2">
+                    <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--ink-muted)]">
+                      Signed in as
+                    </p>
+                    <p className="mt-0.5 truncate text-xs font-medium text-[var(--ink)]">
+                      {user?.email}
+                    </p>
+                  </div>
+                  <div className="mt-1 flex flex-col gap-0.5">
+                    <Link
+                      href="/discover"
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
+                    >
+                      <User className="h-3.5 w-3.5" aria-hidden="true" />
+                      My profile (JAM-30)
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs text-[var(--status-closed-fg)] transition-colors hover:bg-[var(--status-closed-bg)]"
+                    >
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                      Sign out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Button asChild size="sm" className="hidden sm:inline-flex">
+              <Link href="/auth">
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sign in</span>
+              </Link>
+            </Button>
+          )}
 
           <button
             type="button"
@@ -198,9 +274,20 @@ export function SiteHeader() {
               );
             })}
             <li className="pt-2">
-              <Button asChild className="w-full">
-                <Link href="/auth">Sign in / Join JamBridge</Link>
-              </Button>
+              {mounted && isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--status-closed-border)] bg-[var(--status-closed-bg)] px-4 py-2.5 text-sm font-medium text-[var(--status-closed-fg)]"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Sign out ({user?.email})
+                </button>
+              ) : (
+                <Button asChild className="w-full">
+                  <Link href="/auth">Sign in / Join JamBridge</Link>
+                </Button>
+              )}
             </li>
           </ul>
         </nav>

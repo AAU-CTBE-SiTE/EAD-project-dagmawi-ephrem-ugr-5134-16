@@ -1,11 +1,10 @@
-import { RoutePlaceholder } from "@/components/shell/route-placeholder";
+import { Suspense } from "react";
+import { AuthScreen } from "@/components/auth/auth-screen";
 
 export default function AuthPage() {
   return (
-    <RoutePlaceholder
-      taskId="JAM-29"
-      title="Sign in & Join JamBridge"
-      description="Registration, login, session management, and protected route guards connect to identity-service in the next task."
-    />
+    <Suspense fallback={null}>
+      <AuthScreen />
+    </Suspense>
   );
 }
