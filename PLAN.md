@@ -130,7 +130,7 @@ jam-bridge/
 | --- | :---: | --- | --- | --- |
 | `JAM-28` | [x] | Next.js shell & client tooling | Scaffold Next.js (App Router, TypeScript, Tailwind CSS, shadcn/ui), API client (Axios + TanStack Query), React Hook Form + Zod helpers, responsive layout/nav shell, error boundary | `JAM-05` |
 | `JAM-29` | [x] | Auth UI & protected routes | Register/login/logout flows, session/token handling, auth context, route guards for authenticated pages | `JAM-10`, `JAM-28` |
-| `JAM-30` | [ ] | Musician profile pages | View public musician profile, edit own profile (roles, genres, skills, experience, location, mode, discoverability toggle) with RHF + Zod validation | `JAM-12`, `JAM-29` |
+| `JAM-30` | [x] | Musician profile pages | View public musician profile, edit own profile (roles, genres, skills, experience, location, mode, discoverability toggle) with RHF + Zod validation | `JAM-12`, `JAM-29` |
 | `JAM-31` | [ ] | Musician & opportunity discovery pages | Search/filter bars, URL-synced query params, pagination, empty/loading/error states for both musicians and opportunities | `JAM-13`, `JAM-17`, `JAM-29` |
 | `JAM-32` | [ ] | Opportunity & application workflow UI | Create/edit/publish opportunity form, opportunity detail view, apply/withdraw actions, owner applicant review queue (accept/reject) showing live remaining positions | `JAM-19`, `JAM-31` |
 | `JAM-33` | [ ] | Project workspace & notifications UI | Project list & detail view, member list, visibility/lifecycle controls, simple task list/board (create, assign, change status), notification dropdown/page with unread badge & mark-read actions | `JAM-21`, `JAM-32` |

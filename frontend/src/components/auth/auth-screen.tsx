@@ -61,6 +61,7 @@ export function AuthScreen() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const redirectingAfterSubmit = React.useRef(false);
 
   const schema = mode === "register" ? registerSchema : loginSchema;
 
@@ -82,9 +83,9 @@ export function AuthScreen() {
   const passwordBytes = encoder.encode(passwordValue).length;
   const passwordMeterPct = Math.min(100, Math.round((passwordValue.length / 16) * 100));
 
-  // If already signed in, head straight to destination.
+  // If already signed in before submitting, head straight to destination.
   React.useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    if (!isLoading && isAuthenticated && !redirectingAfterSubmit.current) {
       router.replace(nextPath);
     }
   }, [isLoading, isAuthenticated, nextPath, router]);
@@ -100,13 +101,16 @@ export function AuthScreen() {
   const onSubmit = async (values: AuthFormValues) => {
     setServerError(null);
     try {
+      redirectingAfterSubmit.current = true;
       if (mode === "register") {
         await registerAccount({ email: values.email.trim(), password: values.password });
+        router.replace(nextPath !== "/" ? nextPath : "/profile");
       } else {
         await login({ email: values.email.trim(), password: values.password });
+        router.replace(nextPath);
       }
-      router.replace(nextPath);
     } catch (error) {
+      redirectingAfterSubmit.current = false;
       const mappedFields = applyApiErrorsToForm(error, setError);
       if (!mappedFields) {
         if (error instanceof ApiError) {

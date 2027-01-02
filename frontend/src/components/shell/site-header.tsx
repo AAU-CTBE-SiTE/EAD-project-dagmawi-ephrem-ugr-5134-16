@@ -200,11 +200,11 @@ export function SiteHeader() {
                   </div>
                   <div className="mt-1 flex flex-col gap-0.5">
                     <Link
-                      href="/discover"
+                      href="/profile"
                       className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
                     >
                       <User className="h-3.5 w-3.5" aria-hidden="true" />
-                      My profile (JAM-30)
+                      My profile
                     </Link>
                     <button
                       type="button"
